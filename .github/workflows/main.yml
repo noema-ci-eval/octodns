@@ -1,9 +1,14 @@
 name: OctoDNS
-on: [pull_request]
+on: push
 
 jobs:
   config:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    services:
+      pypi_wayback:
+        image: ghcr.io/waleko/pypi-wayback
+        ports:
+          - 8629:8080
     outputs:
       json: ${{ steps.load.outputs.json }}
     steps:
@@ -18,7 +23,12 @@ jobs:
         } >> $GITHUB_OUTPUT
   ci:
     needs: config
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    services:
+      pypi_wayback:
+        image: ghcr.io/waleko/pypi-wayback
+        ports:
+          - 8629:8080
     strategy:
       fail-fast: false
       matrix:
@@ -52,7 +62,12 @@ jobs:
             htmlcov
   setup-py:
     needs: config
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    services:
+      pypi_wayback:
+        image: ghcr.io/waleko/pypi-wayback
+        ports:
+          - 8629:8080
     steps:
       - uses: actions/checkout@v4
       - name: Setup python
@@ -64,3 +79,7 @@ jobs:
       - name: CI setup.py
         run: |
           ./script/cibuild-setup-py
+
+env:
+  PIP_INDEX_URL: http://localhost:8629/2023-11-10
+  UV_INDEX_URL: http://localhost:8629/2023-11-10
